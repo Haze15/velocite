@@ -1,6 +1,6 @@
 # Vélocité
 
-FPS dans le navigateur au mouvement nerveux : glissade avec boost, bhop, air-strafe, tap-strafe, escalade, wall-jump, superglide et jump pads. Dix cartes (Canyon, Raffinerie, Forêt, Château, Volcan, Fusion, Ville fantôme, Océan, Arctique et Monde qui les réunit toutes), des buggys, tanks, hélicos, avions, chasseurs et bateaux à piloter, des armes spéciales à ramasser au sol, un mode spectateur, 5 armes, 6 couteaux, la hache double Morgane et un trident qui se lance et revient, quatre personnages jouables avec chacun sa classe et ses capacités (stim, dôme, grappin, portail, scan, tremplin), skins d'arme (dont des skins animés), emotes, robots d'entraînement animés, mini-carte et multijoueur en pair-à-pair jusqu'à 8 joueurs. Interface en français, anglais, afrikaans et isiZulu.
+FPS dans le navigateur au mouvement nerveux : glissade avec boost, bhop, air-strafe, tap-strafe, escalade, wall-jump, superglide et jump pads. Six cartes futuristes, des buggys, tanks, hélicos, avions, chasseurs et bateaux à piloter, des armes spéciales à ramasser au sol, un mode spectateur, 5 armes, 6 couteaux, la hache double Morgane et un trident qui se lance et revient, quatre personnages jouables avec chacun sa classe et ses capacités (stim, dôme, grappin, portail, scan, tremplin), skins d'arme (dont des skins animés), emotes, robots d'entraînement animés, mini-carte et multijoueur en pair-à-pair jusqu'à 8 joueurs. Interface en français, anglais, afrikaans et isiZulu.
 
 **Jouer :** https://haze15.github.io/velocite/
 
@@ -21,6 +21,7 @@ Chaque personnage a une classe avec une capacité tactique (**Q**, A en AZERTY) 
 
 | Personnage | Classe | Tactique (Q) | Ultime (F) |
 | --- | --- | --- | --- |
+| Haze | Chasseur | Dash (recharge 3,5 s) | Survoltage : vitesse pendant 8 s (recharge 45 s). C'est le héros des bandes-annonces : capuche, écharpe rouge et longue cape |
 | Soldat | Assaut | Stim : +35 % de vitesse 6 s (recharge 9 s) | Dôme-bouclier : bulle de 5 m qui arrête les balles 12 s (recharge 25 s) |
 | X-Bot | Éclaireur | Grappin : accroche un point visé jusqu'à 45 m et te tire vers lui ; Espace pour lâcher avec un saut (recharge 6 s) | Portail : pose l'entrée, va à au moins 6 m, réappuie pour la sortie (40 s, recharge 30 s) |
 | Nova | Sentinelle | Scan : révèle robots et joueurs à travers les murs et sur la mini-carte 7 s (recharge 18 s) | Tremplin : pad violet posé au sol que tout le monde peut utiliser, 30 s (recharge 22 s) |
@@ -41,25 +42,10 @@ Les avatars ont une pose de saut (jambes repliées) et une pose de superglide (j
 
 ## Cartes
 
-- **Canyon** : désert au coucher du soleil, grande pente de glisse, tour centrale, arène de robots.
-- **Raffinerie** : zone industrielle au crépuscule, half-pipe, passerelles en hauteur reliées par un pont, couloir étroit pour enchaîner les wall-jumps, réservoirs à escalader.
+- **Néon-7** : mégapole sous la pluie, voies rapides suspendues, tour holographique.
+- **Orbital**, **Hélio**, **Forge**, **Cryo** et **Synth** : cinq autres décors futuristes, chaque bâtiment a son enseigne.
 
-- **Forêt** : pins, ruisseau, cabane avec toit accessible, mirador sur pilotis, colline de glisse de 9 m.
-- **Château** : forteresse originale avec douves, pont-levis, cour intérieure, chemin de ronde crénelé, tours d'angle, donjon avec grand escalier de glisse et pad vers la tour haute.
-
-- **Volcan** : carte immense (420 m de côté) avec un vrai relief : volcan de 74 m avec cratère de lave, trois coulées qui descendent ses flancs (la lave brûle), ponts, avant-postes dans les coins, camp de base au sud, plaine de cendres avec tremplins pour les buggys.
-- **Fusion** : les quatre cartes collées en carré, sans murs entre elles, avec un carrefour et un pad au centre.
-- **Océan** : six îles tropicales (palmiers, plages, cabanes, phare), pontons, deux ponts, une épave et une plateforme pétrolière avec héliport et tyrolienne. Dans l'eau profonde, on nage (lentement, sans glissade). Bateaux, chasseur et avion sur la piste de l'île principale, hélicos.
-- **Arctique** : collines enneigées sous la neige qui tombe, lac gelé qui sert de piste, base polaire avec tour et pad, chalets, tremplin de saut, forêt de sapins enneigés. Tanks, buggys, hélico, avion.
-- **Monde** : toutes les cartes réunies en une seule (Fusion au centre, Ville fantôme à l'est, Volcan à l'ouest, Océan au nord, Arctique au sud), reliées par une route en boucle et des routes vers chaque zone, avec lampadaires, pads et véhicules en plus.
-- **Chambre géante** : tu fais la taille d'un jouet dans une chambre d'enfant de 160 m. Lit (on y monte par un toboggan) avec oreillers et nounours, bureau avec ordinateur allumé, lampe et crayons (une règle sert de rampe), chaise, étagère à livres où l'on grimpe planche par planche, cubes alphabet empilés, dominos, petite voiture, ballon, briques à tenons, trampolines et deux tyroliennes (ficelles) depuis l'étagère et le bureau.
-- **Mine** : grande caverne sous un plafond rocheux de 40 m (idéal pour le double grappin) : pilier central entouré d'un échafaudage avec deux rampes, passerelles en bois le long des parois, tyroliennes, rails et wagonnets, cristaux de minerai qui brillent, stalactites ; tout autour, quatre galeries basses étayées de poutres, reliées à la caverne par des portes.
-- **Ville fantôme** : grande ville abandonnée de 320 m de côté au crépuscule, dans un brouillard verdâtre plein de poussière. Rues en damier, immeubles à fenêtres cassées ou condamnées (jusqu'à une tour de 52 m avec un pad sur le toit), immeuble en chantier à six étages avec escaliers, autoroute surélevée avec bretelles, voitures abandonnées, place centrale, parc d'herbes hautes, tyroliennes entre les toits et aérodrome à l'est avec piste, hangar, tour de contrôle et héliport.
-
-- **Nécropolis** : une seule immense ville morte de 600 m de côté, sans aucun chargement entre ses quartiers (voir plus bas).
-L'herbe haute de la Forêt, du Château, du Canyon et de la Ville fantôme ondule au vent.
-
-Chaque carte a son décor : tonneaux, caisses, pneus, cactus et rochers sur le Canyon ; palettes, cônes, glissières en béton, tuyaux et lampadaires à la Raffinerie ; troncs couchés, souches, champignons, buissons et fleurs en Forêt ; bottes de foin, charrettes, torches, bannières et fleurs au Château ; rochers de basalte, cristaux brûlants et arbres calcinés sur le Volcan ; lampadaires, feux tricolores, bouches d'incendie, poubelles, bennes, gravats et barricades dans la Ville fantôme. Les gros objets bloquent le passage et arrêtent les balles : ils servent de couverture.
+Les anciennes cartes (Canyon, Volcan, Nécropolis, Ville fantôme…) ont été retirées en 2027.1.5. Les cartes créées dans l'éditeur fonctionnent toujours.
 
 La carte se choisit à côté du bouton Jouer. En ligne, c'est l'hôte qui choisit et les invités suivent automatiquement.
 
@@ -147,7 +133,6 @@ Le mode se choisit dans le menu (à côté de la carte) ou dans le panneau admin
 
 - **Chacun pour soi :** le mode classique.
 - **2 équipes :** bleus contre rouges, répartis automatiquement. Pas de tir ami. Le score de chaque équipe s'affiche en haut de l'écran.
-- **Zombies :** un joueur tiré au sort devient le premier zombie. Les zombies n'ont que le couteau (dégâts doublés, 150 PV, un peu plus rapides) et ne peuvent ni ouvrir les coffres ni ramasser d'armes. Chaque humain tué par un zombie revient en zombie. Les humains gagnent s'ils tiennent 3 minutes. Une nouvelle manche démarre 7 s après la fin. En solo, ce sont les robots qui jouent les zombies et te foncent dessus.
 
 ## Comptes et signalements
 
