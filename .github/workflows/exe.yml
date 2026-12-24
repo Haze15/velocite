@@ -1,0 +1,33 @@
+name: EXE Windows
+
+# Reconstruit dist/Velocite.exe avec le jeu de la branche main. Lancement à la main : Actions → EXE Windows → Run workflow.
+# shortcut: chaque construction ajoute environ 33 Mo à l'historique du dépôt, passer à une release « exe » si le dépôt devient trop lourd.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - name: Construire l'exe
+        run: |
+          go install github.com/akavel/rsrc@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          rm -rf assets/models/city assets/models/creature.glb assets/models/metro-monster.glb # modèles des anciennes cartes
+          sh launcher/build-exe.sh
+          test "$(stat -c %s dist/Velocite.exe)" -gt 20000000
+      - name: Publier dist/Velocite.exe
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('version.json'))['v'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/Velocite.exe
+          git commit -m "Velocite.exe $V"
+          git push
