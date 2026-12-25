@@ -1,0 +1,80 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Stats — Vélocité</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Saira+Condensed:wght@700;800&display=swap">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--ink:#ece6dc;--mute:#a39d94;--line:#2a2a2e;--red:#E2401C;--blue:#3987e5;--d:'Saira Condensed','Arial Narrow',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:22px}
+h1{margin:0;font:800 38px/1 var(--d);text-transform:uppercase;transform:skewX(-7deg)}h1 i{font-style:normal;color:var(--red)}
+#per{display:flex;gap:4px;margin-left:auto}#per button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--ink);font:700 16px var(--d);cursor:pointer}#per button[aria-pressed=true]{background:var(--ink);color:#0a0a0b}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#msg{padding:12px 16px;margin-bottom:12px;border:1px solid var(--line);background:var(--card)}#msg:empty{display:none}
+.k,.g{display:grid;gap:12px;margin-bottom:12px}.k{grid-template-columns:repeat(4,1fr)}.g{grid-template-columns:1fr 1fr}
+section{min-width:0;background:var(--card);border:1px solid var(--line);padding:18px}
+.k b{display:block;font:800 46px/1.05 var(--d)}.k span,.sub,summary{color:var(--mute);font-size:15px}.k small{font-size:14px;color:var(--ink)}
+h2{margin:0;font:800 23px/1.1 var(--d)}.sub{margin:2px 0 12px}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}svg text{fill:var(--mute);font:13px Barlow,sans-serif}svg .v{fill:var(--ink);font:800 19px var(--d)}
+.lg{display:flex;gap:18px;margin:-4px 0 10px;font-size:15px}.lg i{display:inline-block;width:11px;height:11px;margin-right:7px}
+.r{display:grid;grid-template-columns:104px 1fr 46px;gap:10px;align-items:center;min-height:32px}.r u{display:block;height:14px;min-width:2px;background:var(--red);border-radius:0 4px 4px 0}.r b{text-align:right;font:700 18px var(--d)}
+#tip{position:fixed;z-index:9;pointer-events:none;padding:9px 12px;background:#232327;border:1px solid #45454b;font-size:14px;white-space:pre-line}#tip b{font:800 17px var(--d)}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px}.t{overflow:auto;max-height:380px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+@media(max-width:760px){.k{grid-template-columns:1fr 1fr}.g{grid-template-columns:1fr}.k b{font-size:38px}}
+</style></head><body><main>
+<header><h1>Vélocité <i>stats</i></h1><div id="per" role="group" aria-label="Période"></div></header>
+<div id="msg" role="status"></div><div class="k" id="kpi"></div>
+<section style="margin-bottom:12px"><h2>Joueurs par jour</h2><p class="sub">Chaque appareil compte une fois par jour (heure UTC)</p><div class="lg"><span><i style="background:var(--red)"></i>Nouveaux</span><span><i style="background:var(--blue)"></i>Reviennent</span></div><div id="day"></div>
+<details><summary>Voir les chiffres</summary><div class="t"><table id="tab"></table></div></details></section>
+<div class="g"><section><h2>Rétention</h2><p class="sub">Part des nouveaux qui rejouent pile N jours après</p><div id="ret"></div></section>
+<section><h2>D’où ils viennent</h2><p class="sub">Première visite seulement</p><div id="src"></div><h2 style="margin-top:22px">Sur quoi ils jouent</h2><p class="sub">Joueurs par jour, cumulés</p><div id="app"></div></section></div>
+</main><div id="tip" hidden></div>
+<script>
+const ST_URL = ''; // même adresse que ST_URL dans index.html
+const $ = i => document.getElementById(i), DAY = 864e5, iso = n => new Date(Date.now() - n * DAY).toISOString().slice(0, 10), nf = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+const fr = d => new Date(d + 'T12:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }), pct = x => x === null ? '–' : Math.round(x * 100) + ' %';
+const NAME = { s_discord: 'Discord', s_youtube: 'YouTube', s_tiktok: 'TikTok', s_insta: 'Instagram', s_twitch: 'Twitch', s_x: 'X', s_reddit: 'Reddit', s_google: 'Recherche', s_github: 'GitHub', s_invite: 'Invitation', s_autre: 'Autre site', s_direct: 'Direct', a_web: 'Navigateur', a_mobile: 'Mobile (web)', a_exe: 'Windows', a_apk: 'Android', a_ios: 'iPhone' };
+const demo = !ST_URL || location.search === '?demo';
+let D = {}, P = 30;
+try { P = +localStorage.stPer || 30; if (!demo) D = JSON.parse(localStorage.stCache || '{}'); } catch (e) {}
+const g = (n, k) => (D[iso(n)] || {})[k] || 0, sum = (k, a, b) => { let s = 0; for (let i = a; i < b; i++) s += g(i, k); return s; };
+// rétention à N jours : retours tombés dans la période / nouveaux arrivés N jours plus tôt (aujourd'hui exclu, journée pas finie)
+function ret(n) { let r = 0, c = 0; for (let i = 1; i <= P; i++) { r += g(i, 'r' + n); c += g(i + n, 'n'); } return c ? Math.min(1, r / c) : null; }
+const el = (t, x, p) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (p) p.append(e); return e; };
+const sv = (t, a, p, x) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (x !== undefined) e.textContent = x; p && p.append(e); return e; };
+const cap = m => { const p = 10 ** Math.floor(Math.log10(Math.max(4, m))); return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].map(k => Math.round(k * p)).find(v => v >= m && v % 2 === 0) || 10 * p; };
+function tip(e, title, rows) {
+  const T = $('tip'); T.replaceChildren(el('b', title)); for (const [v, l] of rows) { T.append('\n'); el('b', v, T); T.append(' ' + l); } T.hidden = false;
+  const b = e.currentTarget.getBoundingClientRect(), x = e.clientX || b.x + b.width / 2, y = e.clientY || b.y; T.style.left = Math.min(innerWidth - T.offsetWidth - 8, x + 14) + 'px'; T.style.top = Math.max(8, y - T.offsetHeight - 12) + 'px';
+}
+const hot = (e, title, rows, lit) => { e.tabIndex = 0; e.setAttribute('aria-label', title + ' : ' + rows.map(r => r.join(' ')).join(', ')); const on = v => { tip(v, title, rows); if (lit) lit.style.opacity = .7; }, off = () => { $('tip').hidden = true; if (lit) lit.style.opacity = 1; }; e.onpointermove = e.onfocus = on; e.onpointerleave = e.onblur = off; };
+function chart(box, H) { const W = Math.max(300, $(box).clientWidth), s = sv('svg', { viewBox: `0 0 ${W} ${H}` }); $(box).replaceChildren(s); return [s, W]; }
+function grid(s, W, H, m, f) { for (const v of [0, m / 2, m]) { const y = H - 26 - (H - 46) * v / m; sv('line', { x1: 40, x2: W, y1: y, y2: y, stroke: '#2a2a2e' }, s); sv('text', { x: 32, y: y + 4, 'text-anchor': 'end' }, s, f(v)); } }
+function draw() {
+  $('per').replaceChildren(...[7, 30, 90].map(n => { const b = el('button', n + ' jours'); b.setAttribute('aria-pressed', n === P); b.onclick = () => { P = n; try { localStorage.stPer = n; } catch (e) {} draw(); }; return b; }));
+  // chiffres clés
+  const old = sum('d', P, 2 * P), K = (k, per) => [sum(k, 0, P) / (per ? sum(per, 0, P) || 1 : 1), sum(k, P, 2 * P) / (per ? sum(per, P, 2 * P) || 1 : 1)];
+  $('kpi').replaceChildren(...[['Joueurs aujourd’hui', g(0, 'd'), g(1, 'd'), 'hier'], ['Nouveaux joueurs', ...K('n'), 'avant'], ['Lancent une partie', ...K('p', 'd'), 'avant', 1], ['Minutes par joueur et par jour', ...K('m', 'p'), 'avant']].map(([l, a, b, w, pc]) => { const s = el('section'); el('span', l, s); el('b', pc ? pct(a) : nf(a), s); el('small', w === 'hier' ? 'hier : ' + nf(b) : old ? `${P} jours d’avant : ` + (pc ? pct(b) : nf(b)) : '', s); return s; }));
+  // joueurs par jour
+  { const H = 270, [s, W] = chart('day', H), A = Array.from({ length: P }, (_, i) => P - 1 - i), m = cap(Math.max(...A.map(i => g(i, 'd')))), st = (W - 44) / P, bw = Math.min(24, st - 2), h = v => (H - 46) * v / m;
+    grid(s, W, H, m, nf); A.forEach((i, j) => { const x = 44 + st * j + (st - bw) / 2, d = g(i, 'd'), n = Math.min(d, g(i, 'n')), b = d - n, G = sv('g', {}, s); let y = H - 26;
+      const bar = (v, c, last) => { if (!v) return; const q = Math.max(1, h(v) - (last ? 0 : 2)), r = last ? Math.min(4, bw / 2, q) : 0; sv('path', { fill: c, d: `M${x} ${y}v${-(q - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${q - r}z` }, G); y -= h(v); };
+      bar(b, '#3987e5', !n); bar(n, '#E2401C', true); const z = sv('rect', { x: 44 + st * j, y: 0, width: st, height: H - 26, fill: 'transparent' }, s); hot(z, fr(iso(i)) + (i ? '' : ' (en cours)'), [[nf(d), 'joueurs'], [nf(n), 'nouveaux'], [nf(b), 'reviennent']], G);
+      if ((P - 1 - j) % Math.ceil(P / Math.max(3, Math.floor(W / 130))) === 0) sv('text', { x: Math.min(W - 18, x + bw / 2), y: H - 6, 'text-anchor': 'middle' }, s, i ? fr(iso(i)) : 'auj.'); }); }
+  // courbe de rétention
+  { const H = 330, [s, W] = chart('ret', H), R = Array.from({ length: 30 }, (_, i) => [i + 1, ret(i + 1)]).filter(q => q[1] !== null), m = Math.max(.1, Math.ceil(Math.max(0, ...R.map(q => q[1])) * 10 + .4) / 10), X = n => 52 + (W - 80) * (n - 1) / 29, Y = v => H - 26 - (H - 46) * v / m;
+    grid(s, W, H, m, pct); for (const n of [1, 7, 14, 30]) sv('text', { x: X(n), y: H - 6, 'text-anchor': 'middle' }, s, 'J' + n);
+    if (!R.length) sv('text', { x: W / 2, y: H / 2 - 24, 'text-anchor': 'middle' }, s, 'Premiers chiffres après-demain'); else { const p = R.map(q => X(q[0]) + ' ' + Y(q[1])).join('L'); sv('path', { d: `M${p}L${X(R[R.length - 1][0])} ${H - 26}L${X(R[0][0])} ${H - 26}z`, fill: '#E2401C', opacity: .1 }, s); sv('path', { d: 'M' + p, fill: 'none', stroke: '#E2401C', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s); }
+    for (const [n, v] of R) { const key = n === 1 || n === 7 || n === 30, c = sv('circle', { cx: X(n), cy: Y(v), r: 5, fill: '#E2401C', stroke: '#141416', 'stroke-width': 2, opacity: key ? 1 : 0 }, s); if (key) sv('text', { x: X(n) + (n < 30 ? 8 : 0), y: Y(v) - 10, class: 'v', 'text-anchor': n < 30 ? 'start' : 'middle' }, s, pct(v)); const w = (W - 80) / 29, z = sv('rect', { x: X(n) - w / 2, y: 0, width: w, height: H - 26, fill: 'transparent' }, s); hot(z, 'J' + n, [[pct(v), 'rejouent ' + n + (n > 1 ? ' jours' : ' jour') + ' après']]); if (!key) { const a = z.onpointermove, b = z.onpointerleave; z.onpointermove = z.onfocus = e => { a(e); c.setAttribute('opacity', 1); }; z.onpointerleave = z.onblur = e => { b(e); c.setAttribute('opacity', 0); }; } } }
+  // provenance, plateformes
+  for (const [box, pre] of [['src', 's_'], ['app', 'a_']]) { const L = Object.keys(NAME).filter(k => k.startsWith(pre)).map(k => [NAME[k], sum(k, 0, P)]).filter(q => q[1]).sort((a, b) => b[1] - a[1]), M = L.length ? L[0][1] : 1, T = L.reduce((a, q) => a + q[1], 0);
+    $(box).replaceChildren(...L.map(([n, v]) => { const r = el('div'); r.className = 'r'; el('span', n, r); el('u', '', el('div', undefined, r)).style.width = v / M * 100 + '%'; el('b', nf(v), r); hot(r, n, [[nf(v), 'soit ' + pct(v / T)]]); return r; })); if (!L.length) el('p', 'Rien encore.', $(box)).className = 'sub'; }
+  // tableau
+  { const T = $('tab'); T.replaceChildren(); const r = (c, t) => { const R = el('tr', undefined, T); for (const x of c) el(t, x, R); }; r(['Jour', 'Joueurs', 'Nouveaux', 'Ont joué', 'Minutes', 'J1', 'J7'], 'th'); for (let i = 0; i < P; i++) { const q = n => i && g(i + n, 'n') ? pct(Math.min(1, g(i, 'r' + n) / g(i + n, 'n'))) : '–'; r([fr(iso(i)), nf(g(i, 'd')), nf(g(i, 'n')), nf(g(i, 'p')), nf(g(i, 'm')), q(1), q(7)], 'td'); } }
+}
+async function load() {
+  try { const r = await fetch(`${ST_URL}/j.json?orderBy="$key"&startAt="${iso(215)}"`, { cache: 'no-store' }); if (!r.ok) throw r.status; D = await r.json() || {}; $('msg').textContent = Object.keys(D).length ? '' : 'Pas encore de visite enregistrée.'; try { localStorage.stCache = JSON.stringify(D); } catch (e) {} draw(); }
+  catch (e) { $('msg').textContent = 'Chiffres pas à jour : la base ne répond pas (' + e + ').'; }
+}
+if (demo) { $('msg').textContent = 'DONNÉES D’EXEMPLE : ces chiffres sont inventés, le compteur n’est pas encore branché.'; const f = (i, a) => { const x = Math.sin(i * a) * 1e4; return x - Math.floor(x); }; const N = i => Math.round((10 + 50 * Math.exp(-i / 60)) * (.7 + .6 * f(i + 1, 7.1))); for (let i = 0; i < 215; i++) { const o = D[iso(i)] = { n: N(i) }; o.d = o.n; for (let n = 1; n <= 30; n++) o.d += o['r' + n] = Math.round(N(i + n) * .34 * n ** -.55); o.p = Math.round(o.d * .82); o.m = o.p * Math.round(17 + 9 * f(i + 1, 3.3)); [['s_discord', .34], ['s_tiktok', .25], ['s_direct', .2], ['s_youtube', .12], ['s_invite', .09]].forEach(([k, v]) => o[k] = Math.round(o.n * v)); [['a_web', .52], ['a_exe', .24], ['a_mobile', .13], ['a_apk', .08], ['a_ios', .03]].forEach(([k, v]) => o[k] = Math.round(o.d * v)); } }
+else { load(); setInterval(() => { if (!document.hidden) load(); }, 60000); }
+draw(); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(draw, 120); });
+</script></body></html>
