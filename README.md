@@ -474,6 +474,8 @@ python3 -m http.server 8000
 
 - Robots d’entraînement : « RobotExpressive » de Tomás Laulhé ([Quaternius](https://quaternius.com/)), modifié par Don McCurdy, licence CC0 1.0.
 - Soldat, X-Bot et Nova (modèle « Michelle ») : modèles et animations [Mixamo](https://www.mixamo.com/) (Adobe), tels que fournis dans les exemples de three.js. Nova est animée avec les mouvements du X-Bot.
+- **Cris des Skarns** (`assets/sfx/skarn.mp3`) : 36 enregistrements d'animaux réels (cochons, vaches, taureaux, chats, chiens, corbeaux, coqs, poule, moutons, grenouilles, mouches) en [CC0](https://creativecommons.org/publicdomain/zero/1.0/), publiés sur Freesound et repris du jeu de données [ESC-50](https://github.com/karolpiczak/ESC-50), ralentis et superposés par `tools/skarnsfx.py`.
+- **Musiques des cartes** (`assets/music/map-*.mp3`) : composées et synthétisées pour Vélocité par `tools/song.py`, sans extrait d'autres morceaux.
 - Musique de fond : « Celestial Butterfly », téléchargée sur [Pixabay](https://pixabay.com/music/) (licence de contenu Pixabay, utilisation libre dans un jeu).
 - Moteur : [three.js](https://threejs.org/) r128 (MIT), copié dans `launcher/vendor/` pour l'appli Windows. Réseau : [PeerJS](https://peerjs.com/) (MIT).
 - Fenêtre de l'appli : [go-webview2](https://github.com/jchv/go-webview2) (MIT) et [go-winloader](https://github.com/jchv/go-winloader) (ISC) de John Chadwick, [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), copiés dans `launcher/third_party/`.
